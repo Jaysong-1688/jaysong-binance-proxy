@@ -1,0 +1,22 @@
+name: Fetch Binance Funding
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run fetcher
+        run: python fetch_binance.py
+      - name: Commit data
+        run: |
+          git config user.name "binance-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add funding_data.csv
+          git diff --cached --quiet || git commit -m "update funding data $(date -u +%Y-%m-%dT%H:%M)"
+          git push
